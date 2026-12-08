@@ -35,7 +35,7 @@ describe('Write endpoint security — standard-readwrite', () => {
     return request(app).post(path).set('Content-Type', 'application/json').send(rawJson);
   }
   function rawPatch(path: string, rawJson: string): Test {
-    return request(app).patch(path).set('Content-Type', 'application/json').send(rawJson);
+    return request(app).patch(path).set('Content-Type', 'application/json-patch+json').send(rawJson);
   }
   function rawPut(path: string, rawJson: string): Test {
     return request(app).put(path).set('Content-Type', 'application/json').send(rawJson);
@@ -290,6 +290,7 @@ describe('Write endpoint security — standard-readwrite', () => {
 
       const res = await request(app)
         .patch(`/v2.0/LinuxEndpoints/${id}`)
+        .set('Content-Type', 'application/json-patch+json')
         .send({ operatingSystem: 'Ubuntu 24.04' });
       expect(res.status).toBe(200);
       expect(res.body.operatingSystem).toBe('Ubuntu 24.04');

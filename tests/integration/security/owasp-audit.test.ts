@@ -56,6 +56,7 @@ describe('A01 — Broken Access Control', () => {
     it('PATCH /v2.0/WindowsEndpoints/:id → 403 on standard-readonly', async () => {
       const res = await request(ro)
         .patch('/v2.0/WindowsEndpoints/00000000-0000-0000-0000-000000000001')
+        .set('Content-Type', 'application/json-patch+json')
         .send({ displayName: 'Modified' });
       expect(res.status).toBe(403);
     });

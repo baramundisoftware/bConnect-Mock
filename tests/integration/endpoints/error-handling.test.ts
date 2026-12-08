@@ -53,6 +53,7 @@ describe('Error Handling', () => {
 
       const response = await request(app)
         .patch(`/v2.0/WindowsEndpoints/${nonExistentId}`)
+        .set('Content-Type', 'application/json-patch+json')
         .send({ displayName: 'Patched Name' });
 
       expect(response.status).toBe(404);
@@ -119,6 +120,7 @@ describe('Error Handling', () => {
 
       const response = await request(app)
         .patch(`/v2.0/WindowsEndpoints/${invalidId}`)
+        .set('Content-Type', 'application/json-patch+json')
         .send({ displayName: 'Patched Name' });
 
       expect(response.status).toBe(400);

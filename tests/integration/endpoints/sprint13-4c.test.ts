@@ -77,6 +77,7 @@ describe('Folders CRUD (standard-readwrite)', () => {
     const id = listRes.body.data[0].id;
     const res = await request(app)
       .patch(`/v2.0/Folders/${id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ comment: 'Updated comment' })
       .expect(200);
     expect(res.body.id).toBe(id);
@@ -142,6 +143,7 @@ describe('Bundle mutations (26R1 standard-readwrite)', () => {
     const bundleApp = appListRes.body.data[0];
     const res = await request(app)
       .patch(`/v2.0/Bundles/${bundleApp.bundleId}/BundleApplications/${bundleApp.id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ order: 99 })
       .expect(200);
     expect(res.body.id).toBe(bundleApp.id);

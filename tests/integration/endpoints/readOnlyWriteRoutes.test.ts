@@ -40,6 +40,7 @@ describe('Read-only profile 403 responses', () => {
   it('PATCH /v2.0/WindowsEndpoints/:id returns 403 in read-only mode', async () => {
     const res = await request(app)
       .patch(`/v2.0/WindowsEndpoints/${VALID_GUID}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ displayName: 'Updated' });
     expect(res.status).toBe(403);
   });
@@ -74,6 +75,7 @@ describe('Read-only profile 403 responses', () => {
     const app26 = createApp(ProfileMode.STANDARD_READONLY, BmsVersion.BMS_26R1);
     const res = await request(app26)
       .patch(`/v2.0/Endpoints/${VALID_GUID}/MaintenanceWindow`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ scheduleType: 'Weekly' });
     expect(res.status).toBe(403);
   });
@@ -103,6 +105,7 @@ describe('Read-only profile 403 responses', () => {
   it('PATCH /v2.0/Assets/:id returns 403 in read-only mode', async () => {
     const res = await request(app)
       .patch(`/v2.0/Assets/${VALID_GUID}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'Updated Asset' });
     expect(res.status).toBe(403);
   });
@@ -138,6 +141,7 @@ describe('Read-only profile 403 responses', () => {
   it('PATCH /v2.0/VariableDefinitions/:id returns 403 in read-only mode', async () => {
     const res = await request(app)
       .patch(`/v2.0/VariableDefinitions/${VALID_GUID}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ value: 'newValue' });
     expect(res.status).toBe(403);
   });
@@ -159,6 +163,7 @@ describe('Read-only profile 403 responses', () => {
   it('PATCH /v2.0/AssetStock/Folders/:id returns 403 in read-only mode', async () => {
     const res = await request(app)
       .patch(`/v2.0/AssetStock/Folders/${VALID_GUID}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'UpdatedFolder' });
     expect(res.status).toBe(403);
   });
@@ -189,6 +194,7 @@ describe('Endpoints bad GUID 400 responses', () => {
   it('PATCH /v2.0/WindowsEndpoints/:id returns 400 for invalid GUID', async () => {
     const res = await request(app)
       .patch('/v2.0/WindowsEndpoints/not-a-guid')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ displayName: 'X' });
     expect(res.status).toBe(400);
   });

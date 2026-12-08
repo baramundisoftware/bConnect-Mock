@@ -154,6 +154,7 @@ describe('SecurityGroups CRUD (standard-readwrite)', () => {
     const id = listRes.body.data[0].id;
     const res = await request(app)
       .patch(`/v2.0/SecurityGroups/${id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ description: 'Updated description' })
       .expect(200);
     expect(res.body.id).toBe(id);
@@ -216,6 +217,7 @@ describe('SecurityProfiles CRUD (standard-readwrite)', () => {
     const id = listRes.body.data[0].id;
     const res = await request(app)
       .patch(`/v2.0/SecurityProfiles/${id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ level: 'Critical' })
       .expect(200);
     expect(res.body.id).toBe(id);

@@ -70,7 +70,7 @@ describe('Zod validation — write endpoints (standard-readwrite)', () => {
 
     const res = await request(app)
       .patch(`/v2.0/AndroidEndpoints/${id}`)
-      .set('Content-Type', 'application/json')
+      .set('Content-Type', 'application/json-patch+json')
       .send('{"__proto__":{"isAdmin":true}}');
     expect(res.status).toBe(400);
     expect(res.headers).toHaveProperty('x-bconnect-mock-reason');
@@ -176,6 +176,7 @@ describe('Zod validation — write endpoints (standard-readwrite)', () => {
 
     const res = await request(app)
       .patch(`/v2.0/MacEndpoints/${id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ operatingSystem: 'macOS 15' });
     expect(res.status).toBe(200);
   });

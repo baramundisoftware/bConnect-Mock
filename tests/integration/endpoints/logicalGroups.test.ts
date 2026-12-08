@@ -111,6 +111,7 @@ describe('LogicalGroups CRUD (standard-readwrite)', () => {
 
     const patchRes = await request(app)
       .patch(`/v2.0/LogicalGroups/${id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ description: 'Updated description' });
     expect(patchRes.status).toBe(200);
     expect(patchRes.body.description).toBe('Updated description');
@@ -119,6 +120,7 @@ describe('LogicalGroups CRUD (standard-readwrite)', () => {
   it('PATCH returns 404 for unknown id', async () => {
     const res = await request(app)
       .patch('/v2.0/LogicalGroups/00000000-0000-0000-0000-000000000000')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ displayName: 'X' });
     expect(res.status).toBe(404);
   });

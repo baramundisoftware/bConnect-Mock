@@ -265,6 +265,7 @@ describe('JobDefinitions — standard-readonly read-only paths', () => {
   it('PATCH /v2.0/JobDefinitions/:id returns 403 in read-only mode', async () => {
     await request(app)
       .patch('/v2.0/JobDefinitions/00000000-0000-0000-0000-000000000000')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'Updated' })
       .expect(403);
   });
@@ -298,6 +299,7 @@ describe('JobDefinitions — standard-readwrite 404 paths', () => {
   it('PATCH /v2.0/JobDefinitions/:id returns 404 for unknown id', async () => {
     await request(app)
       .patch('/v2.0/JobDefinitions/00000000-0000-0000-0000-000000000000')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'Updated' })
       .expect(404);
   });
@@ -342,6 +344,7 @@ describe('Assets — read-only profile 403 paths (assets.ts)', () => {
   it('PATCH /v2.0/Assets/:id returns 403', async () => {
     await request(app)
       .patch('/v2.0/Assets/a0000001-0001-0001-0001-000000000001')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ department: 'IT' })
       .expect(403);
   });
@@ -409,6 +412,7 @@ describe('Assets — standard-readwrite CRUD (assets.ts)', () => {
     const id = list.body.data[0]?.id;
     const res = await request(app)
       .patch(`/v2.0/Assets/${id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ department: 'Engineering' })
       .expect(200);
     expect(res.body.department).toBe('Engineering');
@@ -417,6 +421,7 @@ describe('Assets — standard-readwrite CRUD (assets.ts)', () => {
   it('PATCH /v2.0/Assets/:id returns 404 for unknown id', async () => {
     await request(app)
       .patch('/v2.0/Assets/00000000-0000-0000-0000-000000000000')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ department: 'IT' })
       .expect(404);
   });
@@ -536,6 +541,7 @@ describe('Bundles — standard-readonly 26R1 (software.ts)', () => {
   it('PATCH /v2.0/Bundle/Folders/:id returns 403 in read-only mode', async () => {
     await request(app)
       .patch('/v2.0/Bundle/Folders/b0011111-0000-0000-0000-000000000001')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'Updated' })
       .expect(403);
   });
@@ -615,6 +621,7 @@ describe('Bundles — standard-readwrite 26R1 mutations (software.ts)', () => {
       .expect(201);
     const res = await request(app)
       .patch(`/v2.0/Bundles/${bundle.body.id}/BundleApplications/${app1.body.id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ applicationName: 'PatchedApp' })
       .expect(200);
     expect(res.body.applicationName).toBe('PatchedApp');
@@ -627,6 +634,7 @@ describe('Bundles — standard-readwrite 26R1 mutations (software.ts)', () => {
       .expect(201);
     await request(app)
       .patch(`/v2.0/Bundles/${bundle.body.id}/BundleApplications/00000000-0000-0000-0000-000000000000`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ applicationName: 'X' })
       .expect(404);
   });
@@ -664,6 +672,7 @@ describe('Bundles — standard-readwrite 26R1 mutations (software.ts)', () => {
     const id = list.body.data[0]?.id;
     const res = await request(app)
       .patch(`/v2.0/Bundle/Folders/${id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'Updated Folder' })
       .expect(200);
     expect(res.body.name).toBe('Updated Folder');
@@ -672,6 +681,7 @@ describe('Bundles — standard-readwrite 26R1 mutations (software.ts)', () => {
   it('PATCH /v2.0/Bundle/Folders/:id returns 404 for unknown', async () => {
     await request(app)
       .patch('/v2.0/Bundle/Folders/00000000-0000-0000-0000-000000000000')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'X' })
       .expect(404);
   });
@@ -738,6 +748,7 @@ describe('CRUD factory — read-only profile paths (crudRoutes.ts)', () => {
   it('PATCH /v2.0/VariableDefinitions/:id returns 403 in read-only mode', async () => {
     await request(app)
       .patch('/v2.0/VariableDefinitions/00000000-0000-0000-0000-000000000000')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'Updated' })
       .expect(403);
   });
@@ -783,6 +794,7 @@ describe('CRUD factory — readwrite 404 and PUT coverage (crudRoutes.ts)', () =
   it('PATCH /v2.0/VariableDefinitions/:id returns 404 for unknown id', async () => {
     await request(app)
       .patch('/v2.0/VariableDefinitions/00000000-0000-0000-0000-000000000000')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'Updated' })
       .expect(404);
   });
@@ -791,6 +803,7 @@ describe('CRUD factory — readwrite 404 and PUT coverage (crudRoutes.ts)', () =
     // VariableDefinitions uses Array.isArray(id) not GUID_REGEX — any string id returns 404 if not found
     await request(app)
       .patch('/v2.0/VariableDefinitions/not-a-guid')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'Updated' })
       .expect(404);
   });
@@ -816,6 +829,7 @@ describe('CRUD factory — readwrite 404 and PUT coverage (crudRoutes.ts)', () =
     const id = created.body.id;
     const updated = await request(app)
       .patch(`/v2.0/SecurityGroups/${id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'UpdatedSecGroup' })
       .expect(200);
     expect(updated.body.name).toBe('UpdatedSecGroup');
@@ -824,6 +838,7 @@ describe('CRUD factory — readwrite 404 and PUT coverage (crudRoutes.ts)', () =
   it('PATCH /v2.0/SecurityGroups/:id returns 400 for invalid GUID (factory uses GUID_REGEX)', async () => {
     await request(app)
       .patch('/v2.0/SecurityGroups/not-a-guid')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'X' })
       .expect(400);
   });

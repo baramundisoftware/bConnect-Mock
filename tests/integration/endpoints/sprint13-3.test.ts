@@ -65,6 +65,7 @@ describe('Endpoints MaintenanceWindow — write operations (P13.3.4)', () => {
   it('PATCH /v2.0/Endpoints/:id/MaintenanceWindow updates MaintenanceWindow (26R1 verb)', async () => {
     const res = await request(app26)
       .patch(`/v2.0/Endpoints/${endpointId}/MaintenanceWindow`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ durationInMinutes: 180 })
       .expect(200);
     expect(res.body).toHaveProperty('durationInMinutes', 180);
@@ -133,6 +134,7 @@ describe('LogicalGroups MaintenanceWindow — write operations (P13.3.6)', () =>
   it('PATCH /v2.0/LogicalGroups/:id/MaintenanceWindow updates (26R1 verb)', async () => {
     const res = await request(app26)
       .patch(`/v2.0/LogicalGroups/${groupId}/MaintenanceWindow`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ durationInMinutes: 60 })
       .expect(200);
     expect(res.body).toHaveProperty('durationInMinutes', 60);

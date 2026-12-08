@@ -132,6 +132,7 @@ describe('Full CRUD Lifecycle', () => {
       // PATCH (partial update) - only update displayName
       const patchResponse = await request(app)
         .patch(`/v2.0/WindowsEndpoints/${endpointId}`)
+        .set('Content-Type', 'application/json-patch+json')
         .send({
           displayName: 'PATCHED Endpoint',
         });

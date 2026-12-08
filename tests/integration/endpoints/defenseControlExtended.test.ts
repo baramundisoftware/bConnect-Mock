@@ -59,6 +59,7 @@ describe('DefenseControl extended coverage', () => {
     const firstId = listRes.body.data[0].id;
     const res = await request(appRW)
       .patch(`/v2.0/BitLocker/WindowsEndpoints/${firstId}/Secrets`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ recoveryKeyRotated: true });
     expect([200, 404]).toContain(res.status);
     if (res.status === 200) {
@@ -69,6 +70,7 @@ describe('DefenseControl extended coverage', () => {
   it('PATCH BitLocker Secrets returns 404 for unknown id', async () => {
     await request(appRW)
       .patch('/v2.0/BitLocker/WindowsEndpoints/00000000-0000-0000-0000-000000000000/Secrets')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ recoveryKeyRotated: true })
       .expect(404);
   });
@@ -81,6 +83,7 @@ describe('DefenseControl extended coverage', () => {
     const firstId = listRes.body.data[0].id;
     const res = await request(appRW)
       .patch(`/v2.0/LocalAdministrativeAccounts/WindowsEndpoints/${firstId}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ passwordRotated: true });
     expect([200, 404]).toContain(res.status);
   });
@@ -88,6 +91,7 @@ describe('DefenseControl extended coverage', () => {
   it('PATCH LocalAdministrativeAccounts returns 404 for unknown id', async () => {
     await request(appRW)
       .patch('/v2.0/LocalAdministrativeAccounts/WindowsEndpoints/00000000-0000-0000-0000-000000000000')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ passwordRotated: true })
       .expect(404);
   });

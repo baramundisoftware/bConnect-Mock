@@ -150,6 +150,7 @@ describe('E2E: minimal-readonly — write operations blocked', () => {
   for (const [method, path] of mutationCases) {
     it(`${method} ${path} returns 403 in read-only profile`, async () => {
       const res = await (request(app) as Record<string, (p: string) => request.Test>)[method.toLowerCase()](path)
+        .set('Content-Type', method === 'PATCH' ? 'application/json-patch+json' : 'application/json')
         .send({ displayName: 'test' });
       expect(res.status).toBe(403);
     });
@@ -200,6 +201,7 @@ describe('E2E: minimal-readwrite — full CRUD lifecycle', () => {
     // Partial update (PATCH) — returns 200 with updated object
     const patch = await request(app)
       .patch(`/v2.0/WindowsEndpoints/${id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ primaryUser: 'lead@company.com' });
     expect(patch.status).toBe(200);
 
@@ -335,6 +337,7 @@ describe('E2E: standard-readwrite — all entity types', () => {
 
     const patch = await request(app)
       .patch(`/v2.0/LinuxEndpoints/${id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ operatingSystem: 'Ubuntu 24.04 LTS' });
     expect([200, 204]).toContain(patch.status);
   });
@@ -376,6 +379,7 @@ describe('E2E: standard-readwrite — all entity types', () => {
 
     const patch = await request(app)
       .patch(`/v2.0/Assets/${id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ location: 'Test Lab Floor 2' });
     expect([200, 204]).toContain(patch.status);
 
