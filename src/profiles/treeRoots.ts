@@ -33,14 +33,15 @@ export const HIDDEN_TREE_ROOTS: Readonly<Record<string, HiddenRoot>> = {
  * The built-in root folder of each folder tree. A live bMS (26.2.147.11, 2026-12-08, bConnect-Mock#146)
  * shows exactly one top-level folder per folder tree, a child of the hidden module root, with every
  * other folder below it, and refuses to edit it: PATCH answers 400 "Root <kind> folder can not be
- * edited.". The job folders' root keeps the ID of the mock's former top folder "Root"; the others
+ * edited." (application/problem+json), an empty patch and a real change alike. Names as on the live
+ * bMS; the bundle tree's root is the only one without brackets. The job folders' root keeps the ID of the mock's former top folder "Root"; the others
  * have IDs of the mock's own (the live IDs were not read).
  */
 export interface TreeRootFolder { id: string; name: string; kind: string }
 export const TREE_ROOT_FOLDERS: Readonly<Record<string, TreeRootFolder>> = {
   jobFolders: { id: 'a1000001-0001-0001-0001-000000000001', name: '[Job Management]', kind: 'job' },
   osFolders: { id: '4c469668-eeeb-4baf-a513-db413febda7f', name: '[operating systems]', kind: 'operating system' },
-  bundleFolders: { id: 'c6542bc3-b91a-4703-8033-8a8541625554', name: '[software bundles]', kind: 'software bundle' },
+  bundleFolders: { id: 'c6542bc3-b91a-4703-8033-8a8541625554', name: 'Software bundles', kind: 'software bundle' },
   assetStockFolders: { id: '880f3b2d-e740-4f48-abd7-2e683c62c349', name: '[Asset Stock]', kind: 'asset stock' },
   assetTypeFolders: { id: 'a46f64db-fb13-45f9-9a64-e8c50092a13f', name: '[AssetTypes]', kind: 'asset type' },
 };
