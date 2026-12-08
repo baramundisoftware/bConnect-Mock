@@ -64,7 +64,8 @@ describe('JSON Patch paths in PascalCase', () => {
   ])('%s %s: /Comment applies (was silently dropped)', async (module, path) => {
     const url = `/bconnect/${module}${path}`;
     const list = (await request(app).get(url)).body as Item[] | { data: Item[] };
-    const id = (Array.isArray(list) ? list : list.data)[0]?.['id'] as string;
+    // The last item: the first of a tree is its top, which a live bMS refuses to edit (#146)
+    const id = (Array.isArray(list) ? list : list.data).at(-1)?.['id'] as string;
     const res = await patch(app, `${url}/${id}`, [['/Comment', 'PascalCase path']]);
     expect(res.status).toBe(200);
     expect((await request(app).get(`${url}/${id}`)).body['comment']).toBe('PascalCase path');
