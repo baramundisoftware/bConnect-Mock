@@ -9,7 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.13.0] - 2026-12-08
 
-Checked against a live 26R2 bMS (26.2.147.11, 2026-12-08). Two changes clients see: PATCH now needs `Content-Type: application/json-patch+json` and answers anything else with 415, as the bMS does (`BCONNECT_PATCH_CONTENT_TYPE=lenient` restores the old behaviour); and each folder tree has one built-in root folder, which a PATCH can't edit (400), with the former top folders below it. 26R2 reports the build `26.2.147.11`.
+Checked against a live 26R2 bMS (26.2.147.11, 2026-12-08). Two changes clients see: PATCH now needs `Content-Type: application/json-patch+json` and answers anything else with 415, as the bMS does (`BCONNECT_PATCH_CONTENT_TYPE=lenient` restores the old behaviour); and each folder tree has one built-in root folder, which a PATCH can't edit (400), with the former top folders below it. 26R2 reports the build `26.2.147.11`. From this version on the mock is also on npm, as `@baramundi/bconnect-mock`.
+
+### Added
+- npm package `@baramundi/bconnect-mock` with npm provenance: `npx @baramundi/bconnect-mock` starts the mock. `.github/workflows/publish.yml` publishes it on a version tag, as bConnect-MCP and the n8n connector do. Publishing waits for the repository variable `NPM_PUBLISH_ENABLED` and an approval in the `npm` environment. The package ships `build/` and `fixtures/` (600 KB packed, 8 MB unpacked); `@types/swagger-ui-express` moved to the dev dependencies (#150)
 
 ### Changed
 - PATCH accepts only `Content-Type: application/json-patch+json`, as every PATCH route in the 25R2, 26R1 and 26R2 specs declares and a live bMS enforces: `application/json`, another type or none now gets 415 `application/problem+json` (after the login check, before the ID lookup). Clients that sent `application/json` passed against the mock but failed on a real bMS. `BCONNECT_PATCH_CONTENT_TYPE=lenient` restores the old behaviour (#143)

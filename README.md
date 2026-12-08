@@ -28,7 +28,15 @@ npm ci
 npm run build
 ```
 
-> **Future**: once published to npm, you'll be able to install via `npm install -g bconnect-mock`.
+Or from npm, from version 0.13.0 on (Node.js 22.23.4 or later):
+
+```bash
+npx @baramundi/bconnect-mock                 # start without installing
+npm install -g @baramundi/bconnect-mock      # or install the command `bconnect-mock`
+BCONNECT_PROFILE=standard-readonly bconnect-mock
+```
+
+The package carries an npm provenance statement that links it to the GitHub Actions build of its release tag.
 
 > **Releases & images**: tagged versions and notes are on the [Releases page](https://github.com/baramundisoftware/bConnect-Mock/releases); prebuilt multi-arch Docker images are in [Packages](https://github.com/orgs/baramundisoftware/packages?repo_name=bConnect-Mock) (see [Docker](#docker) below).
 
