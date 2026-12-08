@@ -68,7 +68,23 @@ const bindAddress = process.env.BIND_ADDRESS ?? '0.0.0.0';
 
 const app = createApp(profileMode, bmsVersion);
 
-const server = app.listen(PORT, bindAddress, () => {
+// Express 5 calls this callback for a failed listen too, with the error: without the check
+// the mock reported "Server started" on a port in use and exited 0.
+const server = app.listen(PORT, bindAddress, (error?: Error) => {
+  if (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    const reason =
+      code === 'EADDRINUSE'
+        ? `port ${PORT} on ${bindAddress} is already in use (EADDRINUSE). Stop the other process or set PORT to a free port.`
+        : code === 'EACCES'
+          ? `no permission to listen on port ${PORT} (EACCES). Ports below 1024 need extra rights; set PORT to 1024 or higher.`
+          : code === 'EADDRNOTAVAIL'
+            ? `BIND_ADDRESS="${bindAddress}" is not an address of this machine (EADDRNOTAVAIL).`
+            : error.message;
+    console.error(`[bconnect-mock] Could not start: ${reason}`);
+    process.exit(1);
+  }
+
   console.info(`[bconnect-mock] Server started`);
   console.info(`[bconnect-mock]   Profile:     ${profileEnv}`);
   console.info(`[bconnect-mock]   BMS version: ${versionEnv}`);
