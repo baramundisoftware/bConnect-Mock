@@ -12,9 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Runtime dependency tslib 2.8.1 → 2.9.1 (#131)
 - Bumped dev dependencies: vitest 5.0.5 → 5.1.0 (#132), @vitest/coverage-v8 5.0.5 → 5.1.0 (#130), @typescript-eslint/eslint-plugin 8.72.1 → 8.72.2 (#133), prettier 3.9.10 → 3.10.1 (#134)
 - Bumped CI actions: docker/login-action 4.7.0 → 4.8.0 (#129)
+- Bumped dev dependencies (2026-12): @typescript-eslint/eslint-plugin 8.72.2 → 8.73.0 (#137), @vitest/coverage-v8 5.1.0 → 5.1.2 with vitest 5.1.0 → 5.1.2 (#139), supertest 7.3.1 → 7.3.2 (#140), @typescript-eslint/parser 8.72.2 → 8.74.0 (#141)
 
 ### Security
-- Transitive dev dependencies updated for new advisories (`npm audit fix`): cross-spawn → 7.1.2 (critical), minimatch → 11.0.11 (moderate) (#142)
+- Transitive dev dependencies updated for new advisories (`npm audit fix`): cross-spawn → 7.1.2 (critical), minimatch → 11.0.11 (moderate); this also moved eslint 10.14.0 → 10.16.0 in the lockfile, which superseded Dependabot's eslint 10.15.0 PR (#142)
 
 ## [0.12.0] - 2026-11-05
 
