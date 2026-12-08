@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - PATCH accepts only `Content-Type: application/json-patch+json`, as every PATCH route in the 25R2, 26R1 and 26R2 specs declares and a live bMS enforces: `application/json`, another type or none now gets 415 `application/problem+json` (after the login check, before the ID lookup). Clients that sent `application/json` passed against the mock but failed on a real bMS. `BCONNECT_PATCH_CONTENT_TYPE=lenient` restores the old behaviour (#143)
+- 26R2: `GET …/servermanagement/v2.0/ManagementServer` reports `26.2.147.11` instead of `26.2.137.0`, the build a live 26R2 bMS reported on 2026-12-08. Windows client agents of 26R2 endpoints report the same build; Mac and mobile agents stay `26.2`
 - Docker base image `node:22.23.4-alpine` → `node:22.23.5-alpine` (#135)
 - Runtime dependency tslib 2.8.1 → 2.9.1 (#131)
 - Bumped dev dependencies: vitest 5.0.5 → 5.1.0 (#132), @vitest/coverage-v8 5.0.5 → 5.1.0 (#130), @typescript-eslint/eslint-plugin 8.72.1 → 8.72.2 (#133), prettier 3.9.10 → 3.10.1 (#134)
