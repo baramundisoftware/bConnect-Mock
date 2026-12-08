@@ -31,9 +31,9 @@
 npm install
 ```
 
-### Problem: `EADDRINUSE: address already in use :::3433`
+### Problem: `Could not start: port 3433 on 0.0.0.0 is already in use (EADDRINUSE)`
 
-**Cause:** Port 3433 is already in use by another process.
+**Cause:** Port 3433 is already in use by another process, for example a mock in Docker. The mock exits with code 1. Up to 0.13.0 it printed `Server started` instead and exited with code 0, so a script or CI job could take the other process for the mock.
 
 **Fix:**
 ```bash

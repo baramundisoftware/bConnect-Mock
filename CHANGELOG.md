@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A port the mock can't listen on ends the start with exit code 1 and a message (`Could not start: port 3433 on 0.0.0.0 is already in use (EADDRINUSE)`; likewise no permission for the port, or a `BIND_ADDRESS` not on the machine). Before, the mock printed `Server started` and exited with code 0, so a script or CI job could take another process on that port for the mock: Express 5 hands the error to the `listen` callback, which ignored it
+
 ### Documentation
 - Start with the npm package: README, integration guide (consumers, CI example with a pinned version) and troubleshooting show `npx @baramundi/bconnect-mock` next to `npm start` from a clone; the README shows the real startup output
 - Fixed variable names: CONTRIBUTING used `BCONNECT_MOCK_PROFILE`, which the server ignores (it started `standard-readonly`), now `BCONNECT_PROFILE`; troubleshooting used `BCONNECT_MOCK_PORT`, now `PORT`
