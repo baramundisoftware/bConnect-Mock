@@ -1,6 +1,8 @@
 # bConnect Mock V2.0 — Troubleshooting Guide
 
 > Solutions for common problems. See [API.md](API.md) for endpoint reference and [README.md](../README.md) for setup instructions.
+>
+> The examples start the mock from a clone with `npm start`. With the npm package, set the same environment variables and run `npx @baramundi/bconnect-mock` (or `bconnect-mock` after `npm install -g @baramundi/bconnect-mock`).
 
 ## Table of Contents
 
@@ -39,7 +41,7 @@ npm install
 lsof -i :3433
 
 # Either stop that process, or use a different port
-BCONNECT_MOCK_PORT=3001 npm start
+PORT=3001 npm start
 ```
 
 ### Problem: `Unknown profile mode: ...`
