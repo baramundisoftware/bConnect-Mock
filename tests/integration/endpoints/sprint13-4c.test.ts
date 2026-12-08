@@ -74,7 +74,7 @@ describe('Folders CRUD (standard-readwrite)', () => {
 
   it('PATCH /v2.0/Folders/:id updates a folder', async () => {
     const listRes = await request(app).get('/v2.0/Folders').expect(200);
-    const id = listRes.body.data[0].id;
+    const id = listRes.body.data.at(-1).id;
     const res = await request(app)
       .patch(`/v2.0/Folders/${id}`)
       .set('Content-Type', 'application/json-patch+json')

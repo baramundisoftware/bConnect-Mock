@@ -76,7 +76,7 @@ describe('AssetTypes/Folders (P13.4.10)', () => {
 
   it('PATCH /v2.0/AssetTypes/Folders/:id updates folder in readwrite', async () => {
     const listRes = await request(appRw).get('/v2.0/AssetTypes/Folders');
-    const id = listRes.body.data[0].id;
+    const id = listRes.body.data.at(-1).id;
     const res = await request(appRw).patch(`/v2.0/AssetTypes/Folders/${id}`).set('Content-Type', 'application/json-patch+json').send({ name: 'Updated' });
     expect(res.status).toBe(200);
     expect(res.body.name).toBe('Updated');
@@ -157,7 +157,7 @@ describe('AssetStock/Folders + Assets (P13.4.11)', () => {
 
   it('PATCH /v2.0/AssetStock/Folders/:id updates folder in readwrite', async () => {
     const listRes = await request(appRw).get('/v2.0/AssetStock/Folders');
-    const id = listRes.body.data[0].id;
+    const id = listRes.body.data.at(-1).id;
     const res = await request(appRw).patch(`/v2.0/AssetStock/Folders/${id}`).set('Content-Type', 'application/json-patch+json').send({ name: 'Updated Stock' });
     expect(res.status).toBe(200);
     expect(res.body.name).toBe('Updated Stock');
@@ -199,7 +199,7 @@ describe('Bundle/Folders mutations (P13.4.17)', () => {
 
   it('PATCH /v2.0/Bundle/Folders/:id updates folder in readwrite', async () => {
     const listRes = await request(appRw).get('/v2.0/Bundle/Folders');
-    const id = listRes.body.data[0].id;
+    const id = listRes.body.data.at(-1).id;
     const res = await request(appRw).patch(`/v2.0/Bundle/Folders/${id}`).set('Content-Type', 'application/json-patch+json').send({ name: 'Renamed Folder' });
     expect(res.status).toBe(200);
     expect(res.body.name).toBe('Renamed Folder');

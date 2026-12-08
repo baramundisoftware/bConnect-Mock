@@ -669,7 +669,7 @@ describe('Bundles — standard-readwrite 26R1 mutations (software.ts)', () => {
 
   it('PATCH /v2.0/Bundle/Folders/:id patches folder', async () => {
     const list = await request(app).get('/v2.0/Bundle/Folders').expect(200);
-    const id = list.body.data[0]?.id;
+    const id = list.body.data.at(-1)?.id;
     const res = await request(app)
       .patch(`/v2.0/Bundle/Folders/${id}`)
       .set('Content-Type', 'application/json-patch+json')

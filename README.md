@@ -220,6 +220,8 @@ Other errors also come in the live bMS's shape (checked on 26R1, 2026-10-07):
 | Invalid JSON, or a required field missing | 400 with `errors` per field (`$`, and the body parameter, e.g. `logicalGroup`) |
 | No login (with `REQUIRE_API_KEY` / `REQUIRE_BASIC_AUTH`) | 401 `application/problem+json`, no `WWW-Authenticate` header |
 | PATCH whose `Content-Type` isn't `application/json-patch+json` (e.g. `application/json`, or none; a `charset` parameter is fine) | 415 `application/problem+json`, title `Unsupported Media Type`; checked after login, before the ID lookup |
+| PATCH on the built-in root folder of a folder tree (`[Job Management]`, `[operating systems]`, `[Asset Stock]`, `[AssetTypes]`, the bundle tree's root) | 400 `application/problem+json`, title `Root <kind> folder can not be edited.` |
+| PATCH on the top logical group (the one below `[environment]`) | 500 `application/problem+json`, title `Internal Server Error`, as a live bMS answers it |
 | Other errors (403 read-only, 500, …) | problem details: `type`, `title`, `status`, `traceId` |
 
 A live bMS explains none of these. The mock puts its explanation in the

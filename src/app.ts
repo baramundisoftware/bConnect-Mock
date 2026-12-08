@@ -21,6 +21,7 @@ import { bmsErrorBodies, bodyErrors, MOCK_REASON_HEADER, ROUTE_LOCAL, sendProble
 import { pagedListEnvelope, pageSizeDefaults } from './middleware/pagedList';
 import { specProjection } from './middleware/specProjection';
 import { hiddenRootAnswers } from './middleware/hiddenRootAnswers';
+import { createTreeRootEdits } from './middleware/treeRootEdits';
 
 /**
  * Paths whose module serves its own data under a path other modules share, so the module
@@ -344,6 +345,8 @@ export function createApp(
   // Register all domain routes (at root and under /bconnect prefix)
   // A hidden tree root asked for by ID or for its children: the live bMS's typed 404
   app.use(hiddenRootAnswers);
+  // PATCH on a folder tree's root folder (400) or the top logical group (500), as on a live bMS (#146)
+  app.use(createTreeRootEdits(app, profile));
 
   registerAllRoutes(app, profile);
   const bconnectRouter = express.Router();
