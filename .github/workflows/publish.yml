@@ -1,0 +1,208 @@
+# Publish @baramundi/bconnect-mock to npm with provenance on a version tag, the same way as
+# bConnect-MCP (npm.yml) and n8n-bConnect-connector (publish.yml).
+#
+# ── What it does ────────────────────────────────────────────────────────────
+# A tag `vX.Y.Z` runs the checks (lint, type check, tests, build), checks that the tag,
+# package.json and CHANGELOG agree, packs the package, installs the tarball into an empty
+# folder and starts the installed `bconnect-mock` command, then publishes the package to npm
+# with a provenance statement. release.yml (GitHub release) and docker-publish.yml (images)
+# run on the same tag, independently.
+#
+# A pull request that touches this file or package.json, and a manual run, do the same
+# checks and `npm publish --dry-run` (`npm pack --dry-run` when that version is already on
+# npm, e.g. a dependency bump). Nothing is published.
+#
+# ── Publishing is off until it is switched on ───────────────────────────────
+# The `publish` job runs only when the repository variable NPM_PUBLISH_ENABLED is `true`.
+# Until then a version tag runs the checks, warns, and stops, so cutting a release does not
+# publish by accident. The job runs in the `npm` environment; give that environment required
+# reviewers so every publish waits for a maintainer's approval. npm lets a version be
+# unpublished only within 72 hours, and a version number can never be used again.
+#
+# ── One-time setup (when publishing is approved) ───────────────────────────
+# 1. npm auth, one of:
+#    a) Trusted publishing (preferred, no secret): on npmjs.com, package settings →
+#       Trusted Publisher → GitHub Actions, owner `baramundisoftware`, repository
+#       `bConnect-Mock`, workflow `publish.yml`, environment `npm`. npm offers this only for
+#       a package that already exists, so the very first version needs b).
+#    b) Token: a granular npm access token with publish rights for @baramundi/bconnect-mock
+#       (or the @baramundi scope), stored as the secret NPM_TOKEN in the `npm` environment.
+#       Delete it, and the token on npm, once a) is set up.
+# 2. Settings → Environments → `npm`: required reviewers, deployment tags `v*`.
+# 3. Settings → Variables → Actions: NPM_PUBLISH_ENABLED = true.
+#
+# ── Tag rules ───────────────────────────────────────────────────────────────
+# - Only `v<major>.<minor>.<patch>` (optionally `-<pre>`) triggers a publish.
+# - The tag must equal the version in package.json, and CHANGELOG.md must have a
+#   `## [X.Y.Z]` section for it (release.yml takes the release notes from it).
+# - A pre-release (`v1.0.0-rc.1`) goes to the `next` dist-tag, so `npm install` keeps
+#   installing the last stable one.
+
+name: Publish
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+-*']
+  pull_request:
+    paths:
+      - .github/workflows/publish.yml
+      - package.json
+  workflow_dispatch:
+
+# Two runs for the same tag must not race each other to the registry.
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  IS_TAG: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+
+jobs:
+  verify:
+    name: verify package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      dist-tag: ${{ steps.version.outputs.dist-tag }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+
+      - name: Use npm 11 (trusted publishing needs >= 11.5.1)
+        run: npm install -g npm@11
+
+      - name: Version, tag and CHANGELOG agree
+        id: version
+        shell: bash
+        run: |
+          version=$(jq -r .version package.json)
+          if [ "$IS_TAG" = "true" ] && [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match package.json ($version). Bump the version in the release PR, then tag again."
+            exit 1
+          fi
+          if [ "$IS_TAG" = "true" ] && ! grep -qF "## [$version]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## [$version]' section."
+            exit 1
+          fi
+          case "$version" in
+            *-*) dist_tag=next ;;
+            *)   dist_tag=latest ;;
+          esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "dist-tag=$dist_tag" >> "$GITHUB_OUTPUT"
+          echo "Version $version → npm dist-tag '$dist_tag'"
+
+      - name: Install from the lockfile
+        run: npm ci
+
+      - name: Lint and type check
+        run: |
+          npm run lint
+          npm run type-check
+
+      - name: Tests
+        run: npm test
+        env:
+          RATE_LIMIT_ENABLED: 'false'
+
+      - name: Build
+        run: npm run build
+
+      # The tarball as npm would publish it, installed into an empty folder: the installed
+      # command must start and answer, with only the files the package ships.
+      - name: Installed package starts
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          npm pack --pack-destination "$dir" --silent
+          cd "$dir"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund ./*.tgz
+          PORT=3433 RATE_LIMIT_ENABLED=false npx --no-install bconnect-mock > server.log 2>&1 &
+          pid=$!
+          for i in $(seq 1 30); do
+            curl --fail --silent http://localhost:3433/health >/dev/null && break
+            sleep 1
+          done
+          status=$(curl --silent -o /dev/null -w '%{http_code}' http://localhost:3433/bconnect/endpoints/v2.0/WindowsEndpoints)
+          kill "$pid" || true
+          cat server.log
+          [ "$status" = 200 ] || { echo "::error::The installed package answered $status for WindowsEndpoints."; exit 1; }
+          echo "Installed package starts and answers 200."
+
+      # Shows the tarball contents in the log and fails on a broken package.json.
+      # `npm publish --dry-run` also fails when the version is already on npm. That is right
+      # for a tag. A PR or manual run between releases still carries the published version,
+      # so it packs instead: same tarball check, no registry clash.
+      - name: Publish dry run
+        env:
+          DIST_TAG: ${{ steps.version.outputs.dist-tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          name=$(jq -r .name package.json)
+          if [ "$IS_TAG" != "true" ] && npm view "$name@$VERSION" version >/dev/null 2>&1; then
+            echo "$name@$VERSION is already on npm (not a release run) → npm pack --dry-run"
+            npm pack --dry-run
+          else
+            npm publish --dry-run --tag "$DIST_TAG"
+          fi
+
+      - name: Publishing disabled
+        if: env.IS_TAG == 'true' && vars.NPM_PUBLISH_ENABLED != 'true'
+        run: echo "::warning::Not published. NPM_PUBLISH_ENABLED is not 'true' (see the setup notes in publish.yml)."
+
+  publish:
+    name: publish to npm
+    needs: verify
+    if: >-
+      github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') &&
+      vars.NPM_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@baramundi/bconnect-mock/v/${{ needs.verify.outputs.version }}
+    permissions:
+      contents: read
+      # OIDC token for trusted publishing and the provenance statement.
+      id-token: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22.23.4'
+          registry-url: https://registry.npmjs.org
+          # No dependency cache in the job that holds publish rights.
+
+      - name: Use npm 11 (trusted publishing needs >= 11.5.1)
+        run: npm install -g npm@11
+
+      - name: Install from the lockfile
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # Without NPM_TOKEN, npm authenticates through trusted publishing (OIDC).
+      # publishConfig sets access public and provenance.
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DIST_TAG: ${{ needs.verify.outputs.dist-tag }}
+        run: npm publish --tag "$DIST_TAG"
