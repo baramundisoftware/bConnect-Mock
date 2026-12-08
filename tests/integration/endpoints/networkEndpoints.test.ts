@@ -88,6 +88,7 @@ describe('NetworkEndpoints CRUD (standard-readwrite)', () => {
 
     const patchRes = await request(app)
       .patch(`/v2.0/NetworkEndpoints/${id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ managementState: 'Managed' });
     expect(patchRes.status).toBe(200);
     expect(patchRes.body.managementState).toBe('Managed');

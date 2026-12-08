@@ -16,6 +16,7 @@ import { apiKeyGuard } from './middleware/apiKeyGuard';
 import { registerAllRoutes } from './routes/index';
 import { createModuleRoutingGuard } from './middleware/moduleRouting';
 import { jsonPatchBodies } from './middleware/jsonPatch';
+import { createPatchContentTypeGuard, getPatchContentTypeMode, jsonBodyType } from './middleware/patchContentType';
 import { bmsErrorBodies, bodyErrors, MOCK_REASON_HEADER, ROUTE_LOCAL, sendProblem, sendValidationProblem, type MatchedRoute } from './middleware/bmsErrors';
 import { pagedListEnvelope, pageSizeDefaults } from './middleware/pagedList';
 import { specProjection } from './middleware/specProjection';
@@ -154,7 +155,10 @@ export function createApp(
   // with the matched route's body parameter (see the entity.parse.failed handler below).
   // inflate: false — compressed bodies get 415 and never reach zlib, so no unauthenticated
   // request can feed the Brotli decoder (CVE-2026-111497, "Node2Shell").
-  app.use(express.json({ type: ['application/json', 'application/json-patch+json'], inflate: false }));
+  // A PATCH body is parsed only as application/json-patch+json unless
+  // BCONNECT_PATCH_CONTENT_TYPE=lenient; the guard after auth answers the rest with 415 (#143).
+  const patchContentTypeMode = getPatchContentTypeMode();
+  app.use(express.json({ type: jsonBodyType(patchContentTypeMode), inflate: false }));
   // Convert JSON Patch arrays (RFC 6902) to plain merge objects, with the bMS's case-insensitive
   // paths mapped onto the patched resource's property names (src/middleware/jsonPatch.ts)
   app.use(jsonPatchBodies);
@@ -207,6 +211,10 @@ export function createApp(
   // present valid credentials (X-Api-Key header or Basic Auth), matching real
   // bConnect behavior. When neither is set, no auth is required.
   app.use(apiKeyGuard);
+
+  // PATCH accepts only application/json-patch+json, as on a live bMS: anything else gets 415.
+  // After auth, as ASP.NET checks [Consumes] after authorization (#143).
+  app.use(createPatchContentTypeGuard(patchContentTypeMode));
 
   // Swagger UI
   app.get('/api-docs/swagger.json', (_req: Request, res: Response) => {

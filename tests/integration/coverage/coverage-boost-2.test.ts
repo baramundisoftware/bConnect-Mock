@@ -241,6 +241,7 @@ describe('Endpoints routes — read-only 403 paths (endpoints.ts)', () => {
   it('PATCH /v2.0/Endpoints/:id/MaintenanceWindow returns 403 in read-only (26R1)', async () => {
     await request(app26)
       .patch('/v2.0/Endpoints/a1000001-0001-0001-0001-000000000001/MaintenanceWindow')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ startTime: '08:00', endTime: '10:00' })
       .expect(403);
   });
@@ -381,6 +382,7 @@ describe('Assets — Variables CRUD read-only 403 paths', () => {
   it('PATCH /v2.0/Variables/:id returns 403', async () => {
     await request(app)
       .patch('/v2.0/Variables/some-id')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'Updated' })
       .expect(403);
   });
@@ -468,6 +470,7 @@ describe('Catalog — AssetTypes/Folders read-only 403 (catalog.ts)', () => {
   it('PATCH /v2.0/AssetTypes/Folders/:id returns 403 in read-only', async () => {
     await request(app)
       .patch('/v2.0/AssetTypes/Folders/00000000-0000-0000-0000-000000000001')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'Updated' })
       .expect(403);
   });

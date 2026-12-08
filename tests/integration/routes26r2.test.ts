@@ -66,7 +66,7 @@ describe('Thresholds', () => {
     const updated = await request(app).patch(`${UDG}/Thresholds/${id}`).set('Content-Type', 'application/json-patch+json').send(patch({ value: 12, isActive: false }));
     expect(updated.status).toBe(200);
     expect(updated.body).toMatchObject({ value: 12, isActive: false, type: 'LowerLimit' });
-    expect((await request(app).patch(`${UDG}/Thresholds/${id}`).send(patch({ dynamicGroupId: groups[0]?.['id'] }))).status).toBe(400);
+    expect((await request(app).patch(`${UDG}/Thresholds/${id}`).set('Content-Type', 'application/json-patch+json').send(patch({ dynamicGroupId: groups[0]?.['id'] }))).status).toBe(400);
 
     expect((await request(app).delete(`${UDG}/Thresholds/${id}`)).status).toBe(204);
     expect((await request(app).get(`${UDG}/Thresholds/${id}`)).status).toBe(404);
@@ -110,10 +110,10 @@ describe('API keys', () => {
   it('updates and deletes a key', async () => {
     const [first, second] = (await request(app).get(`${SM}/ApiKeys`)).body as Item[];
     const id = first?.['id'] as string;
-    const updated = await request(app).patch(`${SM}/ApiKeys/${id}`).send(patch({ isActive: false, comment: 'Paused' }));
+    const updated = await request(app).patch(`${SM}/ApiKeys/${id}`).set('Content-Type', 'application/json-patch+json').send(patch({ isActive: false, comment: 'Paused' }));
     expect(updated.body).toMatchObject({ id, isActive: false, comment: 'Paused' });
-    expect((await request(app).patch(`${SM}/ApiKeys/${id}`).send(patch({ name: second?.['name'] }))).status).toBe(409);
-    expect((await request(app).patch(`${SM}/ApiKeys/${id}`).send(patch({ apiKeySecret: 'x' }))).status).toBe(400);
+    expect((await request(app).patch(`${SM}/ApiKeys/${id}`).set('Content-Type', 'application/json-patch+json').send(patch({ name: second?.['name'] }))).status).toBe(409);
+    expect((await request(app).patch(`${SM}/ApiKeys/${id}`).set('Content-Type', 'application/json-patch+json').send(patch({ apiKeySecret: 'x' }))).status).toBe(400);
     expect((await request(app).delete(`${SM}/ApiKeys/${id}`)).status).toBe(204);
     expect((await request(app).get(`${SM}/ApiKeys/${id}`)).status).toBe(404);
   });

@@ -94,6 +94,25 @@ BCONNECT_PROFILE=minimal-readonly npm start
 
 ---
 
+## 415 Unsupported Media Type on PATCH
+
+### Problem: `PATCH …/VariableInstances/:id` (or any other PATCH) returns 415
+
+**Cause:** Every PATCH route in the bConnect specs accepts only `application/json-patch+json`, and a live bMS answers any other `Content-Type`, or none, with 415. The mock does the same, so a client that sends `application/json` fails here as it would on a real bMS. A `charset` parameter is fine. The `X-BConnect-Mock-Reason` response header names the `Content-Type` that was sent.
+
+**Fix:** send the body as JSON Patch:
+```bash
+curl -X PATCH -H 'Content-Type: application/json-patch+json' \
+  -d '[{"op":"replace","path":"/value","value":"x"}]' \
+  http://localhost:3433/bconnect/variables/v2.0/VariableInstances/<id>
+```
+For clients that can't be changed yet, the old behaviour (accept `application/json`) is available:
+```bash
+BCONNECT_PATCH_CONTENT_TYPE=lenient npm start
+```
+
+---
+
 ## Unexpected 501 Responses
 
 ### Problem: `POST /v2.0/WindowsEndpoints` returns 501

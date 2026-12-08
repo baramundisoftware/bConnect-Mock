@@ -86,14 +86,14 @@ describe.each([BmsVersion.BMS_25R2, BmsVersion.BMS_26R1])('operatingsystems Wind
   });
 
   it('PATCH refuses fields the endpoint reports itself', async () => {
-    const res = await request(app).patch(`${OS}/WindowsEndpoints/d0000001-0001-0001-0001-000000000001`)
+    const res = await request(app).patch(`${OS}/WindowsEndpoints/d0000001-0001-0001-0001-000000000001`).set('Content-Type', 'application/json-patch+json')
       .send([{ op: 'replace', path: '/endpointName', value: 'renamed' }]);
     expect(res.status).toBe(400);
     expect(res.headers['x-bconnect-mock-reason']).toMatch(/endpointName/);
   });
 
   it('PATCH answers 404 for an unknown endpoint', async () => {
-    const res = await request(app).patch(`${OS}/WindowsEndpoints/${UNKNOWN}`).send({ isOSInstallAllowed: false });
+    const res = await request(app).patch(`${OS}/WindowsEndpoints/${UNKNOWN}`).set('Content-Type', 'application/json-patch+json').send({ isOSInstallAllowed: false });
     expect(res.status).toBe(404);
   });
 });
@@ -135,7 +135,7 @@ describe.each([BmsVersion.BMS_25R2, BmsVersion.BMS_26R1])('operatingsystems Fold
     const jobsBefore = (await request(app).get('/bconnect/jobs/v2.0/Folders')).body.totalItems;
     const created = await request(app).post(`${OS}/Folders`).send({ name: 'Windows 12' });
     expect(created.status).toBe(201);
-    const patched = await request(app).patch(`${OS}/Folders/${created.body.id}`)
+    const patched = await request(app).patch(`${OS}/Folders/${created.body.id}`).set('Content-Type', 'application/json-patch+json')
       .send([{ op: 'replace', path: '/comment', value: 'next' }]);
     expect(patched.body.comment).toBe('next');
     expect((await request(app).get('/bconnect/jobs/v2.0/Folders')).body.totalItems).toBe(jobsBefore);
@@ -149,7 +149,7 @@ describe('operatingsystems in a read-only profile', () => {
     const app = strictApp(ProfileMode.STANDARD_READONLY, BmsVersion.BMS_26R1);
     expect((await request(app).get(`${OS}/WindowsEndpoints`)).status).toBe(200);
     expect((await request(app).get(`${OS}/Folders`)).status).toBe(200);
-    expect((await request(app).patch(`${OS}/WindowsEndpoints/d0000001-0001-0001-0001-000000000001`)
+    expect((await request(app).patch(`${OS}/WindowsEndpoints/d0000001-0001-0001-0001-000000000001`).set('Content-Type', 'application/json-patch+json')
       .send({ isOSInstallAllowed: false })).status).toBe(403);
     expect((await request(app).post(`${OS}/Folders`).send({ name: 'x' })).status).toBe(403);
   });

@@ -83,7 +83,7 @@ describe('created and moved tree items (standard-readwrite)', () => {
     expect(child.body.parent).toBe('Top');
     const folder = await request(app).post('/v2.0/Folders').send({ name: 'Jobs top' }).expect(201);
     expect(folder.body).toMatchObject({ parentId: '8e5102e3-c2e1-47ba-ad76-295d3df9ef31', parent: '[Jobs Module]' });
-    const moved = await request(app).patch(`/v2.0/Folders/${folder.body.id as string}`)
+    const moved = await request(app).patch(`/v2.0/Folders/${folder.body.id as string}`).set('Content-Type', 'application/json-patch+json')
       .send([{ op: 'replace', path: '/parentId', value: null }]).expect(200);
     expect(moved.body.parentId).toBe('8e5102e3-c2e1-47ba-ad76-295d3df9ef31');
   });

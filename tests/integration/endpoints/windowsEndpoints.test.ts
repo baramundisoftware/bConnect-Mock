@@ -441,6 +441,7 @@ describe('GET /v2.0/WindowsEndpoints', () => {
       // Act: Attempt to partially update endpoint via PATCH
       const response = await request(app)
         .patch(`/v2.0/WindowsEndpoints/${existingId}`)
+        .set('Content-Type', 'application/json-patch+json')
         .send(patchData)
         .expect('Content-Type', /json/)
         .expect(403);

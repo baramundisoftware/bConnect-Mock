@@ -45,6 +45,7 @@ describe('Assets read-only 403 paths', () => {
   it('PATCH /v2.0/Variables/:id returns 404 for non-existent id', async () => {
     const res = await request(appRW)
       .patch(`/v2.0/Variables/${VALID_GUID}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ value: 'newValue' });
     expect(res.status).toBe(404);
   });
@@ -59,6 +60,7 @@ describe('Assets read-only 403 paths', () => {
   it('PATCH /v2.0/VariableDefinitions/:id returns 404 for non-existent id', async () => {
     const res = await request(appRW)
       .patch(`/v2.0/VariableDefinitions/${VALID_GUID}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ value: 'newValue' });
     expect(res.status).toBe(404);
   });
@@ -73,6 +75,7 @@ describe('Assets read-only 403 paths', () => {
   it('PATCH /v2.0/VariableInstances/:id returns 404 for non-existent id in readwrite', async () => {
     const res = await request(appRW)
       .patch(`/v2.0/VariableInstances/${VALID_GUID}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ value: 'newValue' });
     expect(res.status).toBe(404);
   });
@@ -80,6 +83,7 @@ describe('Assets read-only 403 paths', () => {
   it('PATCH /v2.0/VariableInstances/:id returns 403 in read-only mode', async () => {
     const res = await request(appRO)
       .patch(`/v2.0/VariableInstances/${VALID_GUID}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ value: 'newValue' });
     expect(res.status).toBe(403);
   });
@@ -87,6 +91,7 @@ describe('Assets read-only 403 paths', () => {
   it('PATCH /v2.0/VariableInstances/:id returns 400 for invalid GUID', async () => {
     const res = await request(appRW)
       .patch('/v2.0/VariableInstances/not-a-guid')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ value: 'newValue' });
     expect(res.status).toBe(400);
   });

@@ -138,14 +138,14 @@ describe('serverManagement.ts branch coverage', () => {
   it('PATCH /v2.0/Objects/:id — returns merged object (read-write)', async () => {
     const res = await request(rw26)
       .patch(`/v2.0/Objects/${FAKE_GUID}`)
-      .set('Content-Type', 'application/json')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ name: 'test' })
       .expect(200);
     expect(res.body.id).toBe(FAKE_GUID);
   });
 
   it('PATCH /v2.0/Objects/:id — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/Objects/${FAKE_GUID}`).set('Content-Type', 'application/json').send({ name: 'test' }).expect(403);
+    await request(ro26).patch(`/v2.0/Objects/${FAKE_GUID}`).set('Content-Type', 'application/json-patch+json').send({ name: 'test' }).expect(403);
   });
 
   it('GET /v2.0/Objects/:id/Rights — 404 for nonexistent', async () => {
@@ -201,7 +201,7 @@ describe('groups.ts branch coverage', () => {
   });
 
   it('PATCH /v2.0/LogicalGroups/:id — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/LogicalGroups/${FAKE_GUID}`).send({ displayName: 'x' }).expect(403);
+    await request(ro26).patch(`/v2.0/LogicalGroups/${FAKE_GUID}`).set('Content-Type', 'application/json-patch+json').send({ displayName: 'x' }).expect(403);
   });
 
   it('DELETE /v2.0/LogicalGroups/:id — 403 in read-only', async () => {
@@ -229,7 +229,7 @@ describe('groups.ts branch coverage', () => {
   });
 
   it('PATCH /v2.0/StaticGroups/:id — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/StaticGroups/${FAKE_GUID}`).send({ name: 'x' }).expect(403);
+    await request(ro26).patch(`/v2.0/StaticGroups/${FAKE_GUID}`).set('Content-Type', 'application/json-patch+json').send({ name: 'x' }).expect(403);
   });
 
   it('DELETE /v2.0/StaticGroups/:id — 403 in read-only', async () => {
@@ -325,7 +325,7 @@ describe('endpoints.ts branch coverage', () => {
   });
 
   it('PATCH /v2.0/Endpoints/:id/MaintenanceWindow — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/Endpoints/${windowsEpId}/MaintenanceWindow`).send({}).expect(403);
+    await request(ro26).patch(`/v2.0/Endpoints/${windowsEpId}/MaintenanceWindow`).set('Content-Type', 'application/json-patch+json').send({}).expect(403);
   });
 
   it('DELETE /v2.0/Endpoints/:id/MaintenanceWindow — 403 in read-only', async () => {
@@ -352,11 +352,11 @@ describe('defenseControl.ts branch coverage', () => {
   });
 
   it('PATCH /v2.0/BitLocker/WindowsEndpoints/:id/Secrets — 404 for nonexistent (26R1, read-write)', async () => {
-    await request(rw26).patch(`/v2.0/BitLocker/WindowsEndpoints/${FAKE_GUID}/Secrets`).set('Content-Type', 'application/json').send({}).expect(404);
+    await request(rw26).patch(`/v2.0/BitLocker/WindowsEndpoints/${FAKE_GUID}/Secrets`).set('Content-Type', 'application/json-patch+json').send({}).expect(404);
   });
 
   it('PATCH /v2.0/BitLocker/WindowsEndpoints/:id/Secrets — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/BitLocker/WindowsEndpoints/${FAKE_GUID}/Secrets`).set('Content-Type', 'application/json').send({}).expect(403);
+    await request(ro26).patch(`/v2.0/BitLocker/WindowsEndpoints/${FAKE_GUID}/Secrets`).set('Content-Type', 'application/json-patch+json').send({}).expect(403);
   });
 
   it('GET /v2.0/LocalAdministrativeAccounts/WindowsEndpoints/:id — 404', async () => {
@@ -364,11 +364,11 @@ describe('defenseControl.ts branch coverage', () => {
   });
 
   it('PATCH /v2.0/LocalAdministrativeAccounts/WindowsEndpoints/:id — 404 (read-write)', async () => {
-    await request(rw26).patch(`/v2.0/LocalAdministrativeAccounts/WindowsEndpoints/${FAKE_GUID}`).set('Content-Type', 'application/json').send({}).expect(404);
+    await request(rw26).patch(`/v2.0/LocalAdministrativeAccounts/WindowsEndpoints/${FAKE_GUID}`).set('Content-Type', 'application/json-patch+json').send({}).expect(404);
   });
 
   it('PATCH /v2.0/LocalAdministrativeAccounts/WindowsEndpoints/:id — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/LocalAdministrativeAccounts/WindowsEndpoints/${FAKE_GUID}`).set('Content-Type', 'application/json').send({}).expect(403);
+    await request(ro26).patch(`/v2.0/LocalAdministrativeAccounts/WindowsEndpoints/${FAKE_GUID}`).set('Content-Type', 'application/json-patch+json').send({}).expect(403);
   });
 
   it('GET /v2.0/LocalAdminPasswords/Endpoint/:endpointId — 404', async () => {
@@ -442,7 +442,7 @@ describe('software.ts branch coverage', () => {
   });
 
   it('PATCH /v2.0/Bundle/Folders/:id — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/Bundle/Folders/${FAKE_GUID}`).send({ name: 'x' }).expect(403);
+    await request(ro26).patch(`/v2.0/Bundle/Folders/${FAKE_GUID}`).set('Content-Type', 'application/json-patch+json').send({ name: 'x' }).expect(403);
   });
 
   it('DELETE /v2.0/Bundle/Folders/:id — 403 in read-only', async () => {
@@ -454,7 +454,7 @@ describe('software.ts branch coverage', () => {
   });
 
   it('PATCH /v2.0/Bundles/:bundleId/BundleApplications/:appId — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/Bundles/${FAKE_GUID}/BundleApplications/${FAKE_GUID}`).send({ name: 'x' }).expect(403);
+    await request(ro26).patch(`/v2.0/Bundles/${FAKE_GUID}/BundleApplications/${FAKE_GUID}`).set('Content-Type', 'application/json-patch+json').send({ name: 'x' }).expect(403);
   });
 
   it('DELETE /v2.0/BundleApplications/:id — 403 in read-only', async () => {
@@ -526,7 +526,7 @@ describe('misc.ts branch coverage', () => {
   });
 
   it('PATCH /v2.0/Folders/:id — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/Folders/${FAKE_GUID}`).send({ name: 'x' }).expect(403);
+    await request(ro26).patch(`/v2.0/Folders/${FAKE_GUID}`).set('Content-Type', 'application/json-patch+json').send({ name: 'x' }).expect(403);
   });
 
   it('DELETE /v2.0/Folders/:id — 403 in read-only', async () => {
@@ -582,7 +582,7 @@ describe('assets.ts branch coverage', () => {
   });
 
   it('PATCH /v2.0/AssetStock/Folders/:id — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/AssetStock/Folders/${FAKE_GUID}`).send({ name: 'x' }).expect(403);
+    await request(ro26).patch(`/v2.0/AssetStock/Folders/${FAKE_GUID}`).set('Content-Type', 'application/json-patch+json').send({ name: 'x' }).expect(403);
   });
 
   it('DELETE /v2.0/AssetStock/Folders/:id — 403 in read-only', async () => {
@@ -611,7 +611,7 @@ describe('assets.ts branch coverage', () => {
   });
 
   it('PATCH /v2.0/VariableDefinitions/:id — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/VariableDefinitions/${FAKE_GUID}`).send({ name: 'x' }).expect(403);
+    await request(ro26).patch(`/v2.0/VariableDefinitions/${FAKE_GUID}`).set('Content-Type', 'application/json-patch+json').send({ name: 'x' }).expect(403);
   });
 
   it('DELETE /v2.0/VariableDefinitions/:id — 403 in read-only', async () => {
@@ -619,11 +619,11 @@ describe('assets.ts branch coverage', () => {
   });
 
   it('PATCH /v2.0/VariableInstances/:id — 403 in read-only (bad GUID still hits read-only check first)', async () => {
-    await request(ro26).patch(`/v2.0/VariableInstances/${BAD_GUID}`).set('Content-Type', 'application/json').send({ value: 'x' }).expect(403);
+    await request(ro26).patch(`/v2.0/VariableInstances/${BAD_GUID}`).set('Content-Type', 'application/json-patch+json').send({ value: 'x' }).expect(403);
   });
 
   it('PATCH /v2.0/VariableInstances/:id — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/VariableInstances/${FAKE_GUID}`).send({ value: 'x' }).expect(403);
+    await request(ro26).patch(`/v2.0/VariableInstances/${FAKE_GUID}`).set('Content-Type', 'application/json-patch+json').send({ value: 'x' }).expect(403);
   });
 });
 
@@ -666,7 +666,7 @@ describe('jobs.ts branch coverage', () => {
   });
 
   it('PATCH /v2.0/JobDefinitions/:id — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/JobDefinitions/${FAKE_GUID}`).send({ name: 'x' }).expect(403);
+    await request(ro26).patch(`/v2.0/JobDefinitions/${FAKE_GUID}`).set('Content-Type', 'application/json-patch+json').send({ name: 'x' }).expect(403);
   });
 
   it('DELETE /v2.0/JobDefinitions/:id — 403 in read-only', async () => {
@@ -780,7 +780,7 @@ describe('catalog.ts branch coverage', () => {
   });
 
   it('PATCH /v2.0/AssetTypes/Folders/:id — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/AssetTypes/Folders/${FAKE_GUID}`).send({ name: 'x' }).expect(403);
+    await request(ro26).patch(`/v2.0/AssetTypes/Folders/${FAKE_GUID}`).set('Content-Type', 'application/json-patch+json').send({ name: 'x' }).expect(403);
   });
 
   it('DELETE /v2.0/AssetTypes/Folders/:id — 403 in read-only', async () => {
@@ -856,7 +856,7 @@ describe('groups.ts read-write branch coverage', () => {
   });
 
   it('PATCH /v2.0/LogicalGroups/:id — 404 in read-write for nonexistent', async () => {
-    await request(rwApp).patch(`/v2.0/LogicalGroups/${FAKE_GUID}`).send({ displayName: 'x' }).expect(404);
+    await request(rwApp).patch(`/v2.0/LogicalGroups/${FAKE_GUID}`).set('Content-Type', 'application/json-patch+json').send({ displayName: 'x' }).expect(404);
   });
 
   it('DELETE /v2.0/LogicalGroups/:id — 404 in read-write for nonexistent', async () => {
@@ -875,7 +875,7 @@ describe('groups.ts read-write branch coverage', () => {
     const list = await request(rwApp).get('/v2.0/LogicalGroups').expect(200);
     if (list.body.data.length > 0) {
       const id = list.body.data[0].id;
-      await request(rwApp).patch(`/v2.0/LogicalGroups/${id}/MaintenanceWindow`).send({ durationInMinutes: 60 }).expect(200);
+      await request(rwApp).patch(`/v2.0/LogicalGroups/${id}/MaintenanceWindow`).set('Content-Type', 'application/json-patch+json').send({ durationInMinutes: 60 }).expect(200);
     }
   });
 
@@ -900,7 +900,7 @@ describe('groups.ts read-write branch coverage', () => {
   });
 
   it('PATCH /v2.0/LogicalGroups/:id/MaintenanceWindow — 403 in read-only', async () => {
-    await request(ro26).patch(`/v2.0/LogicalGroups/${FAKE_GUID}/MaintenanceWindow`).send({}).expect(403);
+    await request(ro26).patch(`/v2.0/LogicalGroups/${FAKE_GUID}/MaintenanceWindow`).set('Content-Type', 'application/json-patch+json').send({}).expect(403);
   });
 
   it('DELETE /v2.0/LogicalGroups/:id/MaintenanceWindow — 403 in read-only', async () => {

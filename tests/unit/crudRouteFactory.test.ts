@@ -62,6 +62,7 @@ describe('Generic CRUD factory — AndroidEndpoints (standard-readwrite)', () =>
       .send({ displayName: 'PATCH-ME', operatingSystem: 'Android 13' });
     const res = await request(app)
       .patch(`/v2.0/AndroidEndpoints/${create.body.id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ operatingSystem: 'Android 14' });
     expect(res.status).toBe(200);
     expect(res.body.operatingSystem).toBe('Android 14');
@@ -103,6 +104,7 @@ describe('Generic CRUD factory — LinuxEndpoints (standard-readwrite)', () => {
       .send({ displayName: 'LIN-PATCH', operatingSystem: 'Ubuntu 22' });
     const res = await request(app)
       .patch(`/v2.0/LinuxEndpoints/${create.body.id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ operatingSystem: 'Ubuntu 24' });
     expect(res.status).toBe(200);
     expect(res.body.operatingSystem).toBe('Ubuntu 24');
@@ -138,6 +140,7 @@ describe('Generic CRUD factory — MacEndpoints (standard-readwrite)', () => {
       .send({ displayName: 'MAC-PATCH', operatingSystem: 'macOS 14' });
     const res = await request(app)
       .patch(`/v2.0/MacEndpoints/${create.body.id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ operatingSystem: 'macOS 15' });
     expect(res.status).toBe(200);
     expect(res.body.operatingSystem).toBe('macOS 15');
@@ -168,6 +171,7 @@ describe('Generic CRUD factory — write ops rejected in read-only profile', () 
   it('PATCH /v2.0/LinuxEndpoints/:id returns 403 in readonly profile', async () => {
     const res = await request(app)
       .patch('/v2.0/LinuxEndpoints/00000000-0000-0000-0000-000000000000')
+      .set('Content-Type', 'application/json-patch+json')
       .send({ displayName: 'X' });
     expect(res.status).toBe(403);
   });

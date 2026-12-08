@@ -106,6 +106,7 @@ describe('Objects PATCH + Rights GET (P13.7.4)', () => {
     const id = 'test-object-id-0001';
     const res = await request(app)
       .patch(`/v2.0/Objects/${id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ displayName: 'Updated Name' })
       .expect(200);
     expect(res.body).toHaveProperty('id', id);

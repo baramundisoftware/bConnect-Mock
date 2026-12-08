@@ -74,6 +74,7 @@ describe('Endpoint PUT routes (hasPut=true)', () => {
   it('PATCH /v2.0/AndroidEndpoints/:id returns 404 for non-existent id', async () => {
     const res = await request(app)
       .patch(`/v2.0/AndroidEndpoints/${VALID_GUID}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ displayName: 'Updated' });
     expect(res.status).toBe(404);
   });

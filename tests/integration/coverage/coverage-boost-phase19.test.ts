@@ -92,6 +92,7 @@ describe('UpdateManagement routes (updateManagement.ts)', () => {
     const id = list.body.data[0].endpointId as string;
     const res = await request(rwApp)
       .patch(`/updatemanagement/v2.0/WindowsEndpoints/${id}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ updateProfileId: 'profile-001' })
       .expect(200);
     expect(res.body).toHaveProperty('endpointId', id);
@@ -101,6 +102,7 @@ describe('UpdateManagement routes (updateManagement.ts)', () => {
     const rwApp = createApp(ProfileMode.STANDARD_READWRITE, BmsVersion.BMS_26R1);
     await request(rwApp)
       .patch('/updatemanagement/v2.0/WindowsEndpoints/bad-id')
+      .set('Content-Type', 'application/json-patch+json')
       .send({})
       .expect(400);
   });
@@ -109,6 +111,7 @@ describe('UpdateManagement routes (updateManagement.ts)', () => {
     const rwApp = createApp(ProfileMode.STANDARD_READWRITE, BmsVersion.BMS_26R1);
     await request(rwApp)
       .patch('/updatemanagement/v2.0/WindowsEndpoints/00000000-0000-0000-0000-000000000000')
+      .set('Content-Type', 'application/json-patch+json')
       .send({})
       .expect(404);
   });

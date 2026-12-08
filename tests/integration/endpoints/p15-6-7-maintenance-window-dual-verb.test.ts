@@ -38,6 +38,7 @@ describe('MaintenanceWindow dual-verb (REQ-20.4.2)', () => {
     it('PATCH works in 25R2 (alias verb — REQ-20.4.2)', async () => {
       const res = await request(app25rw)
         .patch(`/v2.0/Endpoints/${id}/MaintenanceWindow`)
+        .set('Content-Type', 'application/json-patch+json')
         .send({ maintenanceWindowDefinitionType: 'Daily' })
         .expect(200);
       expect(res.body.maintenanceWindowDefinitionType).toBe('Daily');
@@ -46,6 +47,7 @@ describe('MaintenanceWindow dual-verb (REQ-20.4.2)', () => {
     it('PATCH works in 26R1 (primary verb)', async () => {
       const res = await request(app26rw)
         .patch(`/v2.0/Endpoints/${id}/MaintenanceWindow`)
+        .set('Content-Type', 'application/json-patch+json')
         .send({ maintenanceWindowDefinitionType: 'Weekly', startTime: '03:00' })
         .expect(200);
       expect(res.body.maintenanceWindowDefinitionType).toBe('Weekly');
@@ -76,6 +78,7 @@ describe('MaintenanceWindow dual-verb (REQ-20.4.2)', () => {
     it('PATCH works in 25R2 (alias verb — REQ-20.4.2)', async () => {
       const res = await request(app25rw)
         .patch(`/v2.0/LogicalGroups/${id}/MaintenanceWindow`)
+        .set('Content-Type', 'application/json-patch+json')
         .send({ maintenanceWindowDefinitionType: 'Daily' })
         .expect(200);
       expect(res.body.maintenanceWindowDefinitionType).toBe('Daily');
@@ -84,6 +87,7 @@ describe('MaintenanceWindow dual-verb (REQ-20.4.2)', () => {
     it('PATCH works in 26R1 (primary verb)', async () => {
       const res = await request(app26rw)
         .patch(`/v2.0/LogicalGroups/${id}/MaintenanceWindow`)
+        .set('Content-Type', 'application/json-patch+json')
         .send({ maintenanceWindowDefinitionType: 'Weekly', startTime: '03:00' })
         .expect(200);
       expect(res.body.maintenanceWindowDefinitionType).toBe('Weekly');

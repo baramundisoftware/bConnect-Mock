@@ -84,6 +84,7 @@ describe('REQUIRE_API_KEY guard', () => {
 
       const res = await request(app)
         .patch(`/v2.0/WindowsEndpoints/${create.body.id}`)
+        .set('Content-Type', 'application/json-patch+json')
         .send({ displayName: 'Patched' });
       expect(res.status).toBe(401);
     });

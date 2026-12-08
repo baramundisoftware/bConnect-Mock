@@ -58,6 +58,7 @@ describe('IndustrialEndpoints write routes — 25R2 only', () => {
   it('PATCH /v2.0/IndustrialEndpoints/:id returns 200 in 25R2 read-write', async () => {
     const res = await request(app25rw)
       .patch(`/v2.0/IndustrialEndpoints/${createdId}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ displayName: 'Conveyor-01-Updated' })
       .expect(200);
     expect(res.body).toHaveProperty('displayName', 'Conveyor-01-Updated');
@@ -66,6 +67,7 @@ describe('IndustrialEndpoints write routes — 25R2 only', () => {
   it('PATCH /v2.0/IndustrialEndpoints/:id returns 403 in 25R2 read-only', async () => {
     await request(app25ro)
       .patch(`/v2.0/IndustrialEndpoints/${VALID_GUID}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ displayName: 'X' })
       .expect(403);
   });
@@ -74,6 +76,7 @@ describe('IndustrialEndpoints write routes — 25R2 only', () => {
     // Route is registered; 404 because the GUID does not exist in the store
     await request(app26rw)
       .patch(`/v2.0/IndustrialEndpoints/${VALID_GUID}`)
+      .set('Content-Type', 'application/json-patch+json')
       .send({ displayName: 'X' })
       .expect(404);
   });

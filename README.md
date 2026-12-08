@@ -123,6 +123,7 @@ Verify: `curl http://localhost:3433/health`
 | `ALLOWED_ORIGINS` | `*` | CORS allowed origins |
 | `REQUIRE_API_KEY` | — | If set, write operations require `X-Api-Key` header |
 | `BCONNECT_MODULE_ROUTING` | `strict` | `strict`: like a real bMS, each route answers only under its module prefix; `lenient`: any prefix or none (pre-0.4 behaviour). See [Module prefixes](#module-prefixes) |
+| `BCONNECT_PATCH_CONTENT_TYPE` | `strict` | `strict`: like a real bMS, PATCH accepts only `Content-Type: application/json-patch+json` and answers anything else with 415; `lenient`: `application/json` is accepted too (behaviour up to 0.12). See [Error answers](#error-answers) |
 | `BCONNECT_MANAGEMENT_SERVER_VERSION` | — | Overrides the `version` of `GET …/ManagementServer` (default: `25.2.0.0` for 25R2, `26.1.161.0` for 26R1, `26.2.137.0` for 26R2), to test clients with an unknown version |
 
 ### bMS Version Support
@@ -218,6 +219,7 @@ Other errors also come in the live bMS's shape (checked on 26R1, 2026-10-07):
 | ID that isn't a GUID | 400 `application/json` `{"title":"One or more validation errors occurred.","errors":{"id":["The value 'x' is not valid."]},…}`, with the spec's parameter name |
 | Invalid JSON, or a required field missing | 400 with `errors` per field (`$`, and the body parameter, e.g. `logicalGroup`) |
 | No login (with `REQUIRE_API_KEY` / `REQUIRE_BASIC_AUTH`) | 401 `application/problem+json`, no `WWW-Authenticate` header |
+| PATCH whose `Content-Type` isn't `application/json-patch+json` (e.g. `application/json`, or none; a `charset` parameter is fine) | 415 `application/problem+json`, title `Unsupported Media Type`; checked after login, before the ID lookup |
 | Other errors (403 read-only, 500, …) | problem details: `type`, `title`, `status`, `traceId` |
 
 A live bMS explains none of these. The mock puts its explanation in the
@@ -225,6 +227,7 @@ A live bMS explains none of these. The mock puts its explanation in the
 `unknown module "nonsense" for bMS 26r1` or `Job definition not found`.
 
 Set `BCONNECT_MODULE_ROUTING=lenient` to accept any module prefix, or none, as in 0.3.x.
+Set `BCONNECT_PATCH_CONTENT_TYPE=lenient` to accept `application/json` on PATCH, as up to 0.12.
 
 ### Query Parameters
 
