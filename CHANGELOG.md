@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- Start with the npm package: README, integration guide (consumers, CI example with a pinned version) and troubleshooting show `npx @baramundi/bconnect-mock` next to `npm start` from a clone; the README shows the real startup output
+- Fixed variable names: CONTRIBUTING used `BCONNECT_MOCK_PROFILE`, which the server ignores (it started `standard-readonly`), now `BCONNECT_PROFILE`; troubleshooting used `BCONNECT_MOCK_PORT`, now `PORT`
+
 ## [0.13.0] - 2026-12-08
 
 Checked against a live 26R2 bMS (26.2.147.11, 2026-12-08). Two changes clients see: PATCH now needs `Content-Type: application/json-patch+json` and answers anything else with 415, as the bMS does (`BCONNECT_PATCH_CONTENT_TYPE=lenient` restores the old behaviour); and each folder tree has one built-in root folder, which a PATCH can't edit (400), with the former top folders below it. 26R2 reports the build `26.2.147.11`. From this version on the mock is also on npm, as `@baramundi/bconnect-mock`.

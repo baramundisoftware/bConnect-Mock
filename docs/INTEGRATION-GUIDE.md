@@ -8,13 +8,17 @@ All integration tests use **real HTTP connections** against a running mock insta
 ## Quick Start
 
 ```bash
-# Build the mock (from bConnect-Mock/)
-npm run build
+# Start in the profile your consumer needs (see table below), from npm
+PORT=8765 BCONNECT_PROFILE=standard-readwrite BCONNECT_BMS_VERSION=26r1 \
+  RATE_LIMIT_ENABLED=false npx @baramundi/bconnect-mock
 
-# Start in the profile your consumer needs (see table below)
+# or from a clone (bConnect-Mock/)
+npm run build
 PORT=8765 BCONNECT_PROFILE=standard-readwrite BCONNECT_BMS_VERSION=26r1 \
   RATE_LIMIT_ENABLED=false node build/index.js
 ```
+
+To pin a version in a consumer's tests or CI, use `npx @baramundi/bconnect-mock@0.13.0`. The Docker image `ghcr.io/baramundisoftware/bconnect-mock` takes the same environment variables.
 
 **Always set `RATE_LIMIT_ENABLED=false`** when running integration tests. The default
 rate limit (100 req/min per IP) will produce false failures when test suites fire
@@ -60,9 +64,8 @@ many requests quickly.
 
 ```bash
 # 1. Start mock (if not running)
-cd /path/to/bConnect-Mock
 PORT=8765 BCONNECT_PROFILE=standard-readwrite BCONNECT_BMS_VERSION=26r1 \
-  RATE_LIMIT_ENABLED=false node build/index.js &
+  RATE_LIMIT_ENABLED=false npx @baramundi/bconnect-mock &
 
 # Wait for health
 until curl -sf http://localhost:8765/health; do sleep 1; done
@@ -125,9 +128,8 @@ bConnect-MCP's integration tests use `BConnectClient` with `baseUrl` hardcoded t
 
 ```bash
 # 1. Start mock
-cd /path/to/bConnect-Mock
 PORT=3433 BCONNECT_PROFILE=standard-readwrite BCONNECT_BMS_VERSION=26r1 \
-  RATE_LIMIT_ENABLED=false node build/index.js &
+  RATE_LIMIT_ENABLED=false npx @baramundi/bconnect-mock &
 
 # 2. Override the base URL (check if BConnectClient reads env vars)
 # Option: set env var if supported
@@ -179,9 +181,8 @@ redirected — point `BCONNECT_BASE_URL` at the mock instead of a live bMS serve
 
 ```bash
 # 1. Start bConnect Mock
-cd /path/to/bConnect-Mock
 PORT=3433 BCONNECT_PROFILE=standard-readonly BCONNECT_BMS_VERSION=26r1 \
-  RATE_LIMIT_ENABLED=false node build/index.js &
+  RATE_LIMIT_ENABLED=false npx @baramundi/bconnect-mock &
 
 # 2. Configure bMCWeb_V2_0 backend to use mock
 cd /path/to/bMCWeb_V2_0/backend
@@ -206,7 +207,7 @@ npm test
 ```bash
 # Start with largescale profile for performance testing
 PORT=3433 BCONNECT_PROFILE=largescale-readonly BCONNECT_BMS_VERSION=26r1 \
-  RATE_LIMIT_ENABLED=false node build/index.js &
+  RATE_LIMIT_ENABLED=false npx @baramundi/bconnect-mock &
 
 # Then run bMCWeb performance tests / load test
 # The mock serves 70,000+ endpoints with lazy generation — no memory spikes
@@ -294,20 +295,20 @@ Verify that `profile` and `bmsVersion` match what your consumer test expects.
 
 ## CI Integration
 
-To run consumer integration tests in CI, add a service step to start the mock:
+To run consumer integration tests in CI, add a step that starts the mock from npm. Pin the
+version, so that a new mock release doesn't change the consumer's test results unannounced:
 
 ```yaml
-# GitHub Actions example
+# GitHub Actions example (Node.js 22.23.4 or later on the runner)
 - name: Start bConnect Mock
   run: |
     PORT=3433 BCONNECT_PROFILE=standard-readwrite BCONNECT_BMS_VERSION=26r1 \
-      RATE_LIMIT_ENABLED=false node build/index.js &
+      RATE_LIMIT_ENABLED=false npx --yes @baramundi/bconnect-mock@0.13.0 &
     echo "Waiting for mock..."
-    for i in $(seq 1 20); do
+    for i in $(seq 1 30); do
       curl -sf http://localhost:3433/health && echo "✅ Mock ready" && break
       sleep 1
     done
-  working-directory: /path/to/bConnect-Mock
 
 - name: Run consumer integration tests
   run: npm test

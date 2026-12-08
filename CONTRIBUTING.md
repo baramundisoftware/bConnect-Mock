@@ -743,16 +743,16 @@ npm run generate-types
 
 ```bash
 # Minimal profile (1 endpoint, fast startup)
-BCONNECT_MOCK_PROFILE=minimal-readonly npm start
+BCONNECT_PROFILE=minimal-readonly npm start
 
 # Standard profile (20 endpoints, realistic data)
-BCONNECT_MOCK_PROFILE=standard-readonly npm start
+BCONNECT_PROFILE=standard-readonly npm start
 
 # Large-scale profile (70K endpoints, lazy loading)
-BCONNECT_MOCK_PROFILE=largescale-readonly npm start
+BCONNECT_PROFILE=largescale-readonly npm start
 
 # Read-write mode (supports CRUD operations)
-BCONNECT_MOCK_PROFILE=minimal-readwrite npm start
+BCONNECT_PROFILE=minimal-readwrite npm start
 ```
 
 ### Debugging
@@ -768,7 +768,7 @@ node --inspect build/index.js
   "name": "Debug bConnect Mock",
   "program": "${workspaceFolder}/build/index.js",
   "env": {
-    "BCONNECT_MOCK_PROFILE": "minimal-readonly",
+    "BCONNECT_PROFILE": "minimal-readonly",
     "LOG_LEVEL": "debug"
   }
 }

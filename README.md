@@ -21,6 +21,15 @@ A mock server for the **baramundi bConnect REST API**. Use it to develop and tes
 
 ### Step 1: Install
 
+The quickest way is the npm package (Node.js 22.23.4 or later). Nothing to clone or build:
+
+```bash
+npx @baramundi/bconnect-mock                 # start without installing
+npm install -g @baramundi/bconnect-mock      # or install the command `bconnect-mock`
+```
+
+To work on the mock itself, or to run it from source:
+
 ```bash
 git clone https://github.com/baramundisoftware/bConnect-Mock.git
 cd bConnect-Mock
@@ -28,15 +37,7 @@ npm ci
 npm run build
 ```
 
-Or from npm, from version 0.13.0 on (Node.js 22.23.4 or later):
-
-```bash
-npx @baramundi/bconnect-mock                 # start without installing
-npm install -g @baramundi/bconnect-mock      # or install the command `bconnect-mock`
-BCONNECT_PROFILE=standard-readonly bconnect-mock
-```
-
-The package carries an npm provenance statement that links it to the GitHub Actions build of its release tag.
+The npm package is published from version 0.13.0 on and carries an npm provenance statement that links it to the GitHub Actions build of its release tag.
 
 > **Releases & images**: tagged versions and notes are on the [Releases page](https://github.com/baramundisoftware/bConnect-Mock/releases); prebuilt multi-arch Docker images are in [Packages](https://github.com/orgs/baramundisoftware/packages?repo_name=bConnect-Mock) (see [Docker](#docker) below).
 
@@ -44,10 +45,22 @@ The package carries an npm provenance statement that links it to the GitHub Acti
 
 ```bash
 # Start with realistic test data (10-20 endpoints per type)
+BCONNECT_PROFILE=standard-readonly npx @baramundi/bconnect-mock
+
+# the same from a clone
 BCONNECT_PROFILE=standard-readonly npm start
 ```
 
-You should see: `bConnect Mock running on port 3433`
+You should see:
+
+```text
+[bconnect-mock] Server started
+[bconnect-mock]   Profile:     standard-readonly
+[bconnect-mock]   BMS version: 25r2
+[bconnect-mock]   Listening:   http://0.0.0.0:3433
+```
+
+All settings are environment variables (see [Configuration](#configuration)); they work the same for `npx`, `bconnect-mock`, `npm start` and Docker. The examples below use `npm start`; with the npm package, write `npx @baramundi/bconnect-mock` instead.
 
 ### Step 3: Verify It Works
 
@@ -142,13 +155,13 @@ Verify: `curl http://localhost:3433/health`
 
 ```bash
 # 25R2 (default)
-npm start
+npx @baramundi/bconnect-mock
 
 # 26R1
-BCONNECT_BMS_VERSION=26r1 npm start
+BCONNECT_BMS_VERSION=26r1 npx @baramundi/bconnect-mock
 
 # 26R2
-BCONNECT_BMS_VERSION=26r2 npm start
+BCONNECT_BMS_VERSION=26r2 npx @baramundi/bconnect-mock
 ```
 
 ---
@@ -294,7 +307,7 @@ const server = app.listen(3433);
 npm install      # Install dependencies
 npm run dev      # Start in watch mode
 npm run build    # Compile TypeScript
-npm test         # Run tests (2018 tests)
+npm test         # Run tests
 npm run lint     # Lint
 npm run format   # Format code
 ```
